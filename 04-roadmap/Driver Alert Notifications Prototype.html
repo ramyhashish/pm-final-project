@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Driver Alert Notifications Prototype</title>
+<style>
+:root{--bg:#eef1f4;--panel:#fff;--ink:#14202b;--mute:#566574;--line:#d5dce3;--accent:#c48f00;--good:#10603a;--warn:#9a6a00;--bad:#9a2f14;--focus:#1b4a9a;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1820;--panel:#18242f;--ink:#e8eef3;--mute:#9aabb9;--line:#2b3b49;--accent:#f2b705;--good:#7fe0aa;--warn:#f2c14e;--bad:#ffab94;--focus:#9fc0ff}}
+:root[data-theme="dark"]{--bg:#0f1820;--panel:#18242f;--ink:#e8eef3;--mute:#9aabb9;--line:#2b3b49;--accent:#f2b705;--good:#7fe0aa;--warn:#f2c14e;--bad:#ffab94;--focus:#9fc0ff}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Avenir Next","Segoe UI",system-ui,sans-serif;padding:28px 20px 48px}
+.wrap{max-width:960px;margin:0 auto}
+h1{font-size:1.7rem;letter-spacing:-.02em;margin:0 0 4px}
+.sub{margin:0 0 24px;color:var(--mute)}
+.layout{display:flex;gap:36px;align-items:flex-start;flex-wrap:wrap}
+.phone-col{flex:0 0 auto;margin:0 auto}
+.phone{width:320px;height:620px;border-radius:38px;border:8px solid #0b141c;background:#0b141c;overflow:hidden;position:relative;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.cap{text-align:center;color:var(--mute);font-size:.9rem;margin-top:12px}
+.panel{flex:1 1 320px;min-width:280px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+.panel h2{margin:0 0 4px;font-size:1.15rem}
+.panel p{margin:0 0 14px;color:var(--mute);font-size:.92rem}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.btn{padding:9px 16px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-weight:600}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.tg{display:flex;align-items:center;gap:10px;padding:6px 0;font-size:.95rem}
+.tg input{width:18px;height:18px}
+.met{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.met div{border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.met b{display:block;font-size:1.3rem}
+.met span{color:var(--mute);font-size:.85rem}
+.log{list-style:none;margin:0;padding:0;font-size:.9rem;max-height:180px;overflow:auto}
+.log li{padding:6px 0;border-top:1px solid var(--line)}
+.log .good{color:var(--good)}.log .warn{color:var(--warn)}.log .bad{color:var(--bad)}
+.fine{margin-top:12px;color:var(--mute);font-size:.82rem}
+/* phone interior */
+.lock{height:100%;background:linear-gradient(180deg,#16293a,#0b141c);color:#fff;padding:54px 16px 20px;display:flex;flex-direction:column;align-items:center}
+.lock .t{font-size:3.6rem;font-weight:300;letter-spacing:-.03em;line-height:1}
+.lock .d{opacity:.7;margin:6px 0 28px}
+.alert{all:unset;box-sizing:border-box;width:100%;background:#f4f6f8;color:#14202b;border-radius:16px;padding:12px 14px;cursor:pointer;animation:drop .35s ease-out,shake .5s .35s}
+.alert:focus-visible{outline:3px solid #9fc0ff;outline-offset:3px}
+.alert .h{display:flex;justify-content:space-between;font-size:.78rem;color:#566574;margin-bottom:4px}
+.alert b{display:block;font-size:1.05rem}
+.alert .late{margin-top:4px;color:#9a6a00;font-size:.82rem}
+@keyframes drop{from{transform:translateY(-14px);opacity:0}to{transform:none;opacity:1}}
+@keyframes shake{0%,100%{transform:none}20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+.wait{opacity:.6;font-size:.9rem;text-align:center;margin-top:8px}
+.open{all:unset;margin-top:auto;cursor:pointer;background:rgba(255,255,255,.14);padding:10px 18px;border-radius:14px;font-size:.9rem}
+.open:focus-visible{outline:3px solid #9fc0ff}
+.app{height:100%;background:#f5f7f9;color:#14202b;overflow:auto;padding:44px 14px 18px}
+.hd{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.hd b{font-size:1.25rem}.hd span{color:#566574;font-size:.85rem}
+.mark{background:#fff3cc;border:1px solid #e0a800;border-radius:12px;padding:10px 12px;margin-bottom:12px;overflow:hidden;animation:drop .35s ease-out}
+.mark b{display:block}.mark span{font-size:.85rem;color:#5c4500}
+.bar{display:block;height:3px;background:#c48f00;margin:8px -12px -10px;transform-origin:left;animation:fill 5s linear forwards}
+@keyframes fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.warnb,.note{border-radius:10px;padding:8px 10px;font-size:.85rem;margin-bottom:10px}
+.warnb{background:#fbe1da;color:#7a2410}.note{background:#e6e9ed;color:#33414d}
+.stop{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid #d5dce3;border-radius:12px;padding:12px;margin-bottom:8px;min-height:56px}
+.stop.next{border:2px solid #1f7a8c;padding:15px 12px}
+.stop .num{width:26px;height:26px;border-radius:50%;background:#14202b;color:#fff;display:grid;place-items:center;font-size:.85rem;flex:0 0 26px}
+.stop div{flex:1}.stop b{display:block;line-height:1.2}.stop small{color:#566574}
+.tag{font-style:normal;font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:999px;background:#dbe7fb;color:#1b4a9a}
+.tag.n{background:#d9f2e3;color:#10603a}.tag.r{background:#fbe1da;color:#9a2f14}
+.nl{font-size:.72rem;font-weight:700;color:#1f7a8c;display:block}
+.prev h3{font-size:.9rem;color:#566574;margin:16px 0 8px}
+.prev .stop{opacity:.6;min-height:0;padding:8px 12px}
+.done{height:100%;background:#f5f7f9;color:#14202b;padding:70px 20px;text-align:center}
+.done svg{width:84px;height:84px}
+.done h2{margin:16px 0 4px;font-size:1.5rem}
+.done .c{background:#fff;border:1px solid #d5dce3;border-radius:14px;padding:14px;margin-top:22px;text-align:left}
+@media (prefers-reduced-motion:reduce){.alert,.mark,.bar{animation:none}.bar{transform:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Driver Alert Notifications</h1>
+  <p class="sub">Clickable prototype of the three-screen flow. Press “Simulate route change”, then tap the alert on the phone.</p>
+  <div id="root"></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
+<script>
+const {useState,useEffect}=React;
+const html=htm.bind(React.createElement);
+const OLD=[{n:"Harbor Café",a:"14 Quay Road"},{n:"Maple Street 12",a:"Flat 4"},{n:"Dock Road Warehouse",a:"Gate B"},{n:"Pine Avenue 9",a:"Ground floor"},{n:"Station Kiosk",a:"Platform 2",tag:"Reassigned"}];
+const NEW=[{n:"Maple Street 12",a:"Flat 4",tag:"Moved up"},{n:"Dock Road Warehouse",a:"Gate B",tag:"Moved up"},{n:"Harbor Café",a:"14 Quay Road",tag:"Moved down"},{n:"Cedar Court 7",a:"Reception",tag:"New"},{n:"Pine Avenue 9",a:"Ground floor"}];
+const fmt=t=>new Date(t).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
+const sec=ms=>(ms/1000).toFixed(1);
+const TITLES=["Screen 1 of 3: lock-screen alert","Screen 2 of 3: updated route","Screen 3 of 3: confirmation"];
+const NOW0=Date.now();
+
+function App(){
+  const [screen,setScreen]=useState("lock");
+  const [change,setChange]=useState(null);
+  const [alertS,setAlertS]=useState(null);
+  const [offline,setOffline]=useState(false);
+  const [notifOff,setNotifOff]=useState(false);
+  const [hold,setHold]=useState(false);
+  const [openedAt,setOpenedAt]=useState(null);
+  const [log,setLog]=useState([]);
+  const add=(label,tone)=>setLog(l=>[...l,{label,tone}]);
+
+  useEffect(()=>{
+    if(screen==="route"&&change&&!offline&&!hold){
+      const t=setTimeout(()=>setScreen("done"),5000);
+      return()=>clearTimeout(t);
+    }
+  },[screen,change,offline,hold]);
+
+  function deliver(sentAt,late,appOpen){
+    const d=Date.now();
+    setAlertS({status:"shown",late,sentAt});
+    add((late?"Delivered late, ":"Delivered in ")+sec(d-sentAt)+" s"+(late?" after send. Flagged as late":""),late?"warn":"good");
+    if(appOpen){setOpenedAt(d);add("App was open: route refreshed in place, opened in "+sec(d-sentAt)+" s","good");}
+    else if(navigator.vibrate){navigator.vibrate(200);}
+  }
+  function simulate(){
+    if(change)return;
+    const sentAt=Date.now();
+    setChange({sentAt});
+    add("Dispatcher saved a route change. Alert sent","");
+    if(notifOff){setAlertS({status:"failed"});add("Not delivered: notifications are off. Driver not counted as reached","bad");return;}
+    if(offline){setAlertS({status:"queued"});add("Queued: driver is offline. Not counted as delivered","warn");return;}
+    const appOpen=screen==="route";
+    setTimeout(()=>deliver(sentAt,false,appOpen),1200);
+  }
+  function toggleOffline(v){
+    setOffline(v);
+    if(!v&&alertS&&alertS.status==="queued"){deliver(change.sentAt,true,false);}
+  }
+  function openRoute(src){
+    setScreen("route");
+    if(change&&!openedAt){const o=Date.now();setOpenedAt(o);add("Opened "+src+", "+sec(o-change.sentAt)+" s after the change","good");}
+  }
+  function reset(){setScreen("lock");setChange(null);setAlertS(null);setOpenedAt(null);setLog([]);}
+
+  const updated=!!change&&!offline&&screen==="route";
+  const stops=updated?NEW:OLD;
+  const shown=alertS&&alertS.status==="shown"&&!openedAt&&screen==="lock";
+  const idx=screen==="lock"?0:screen==="route"?1:2;
+  const ttd=alertS&&alertS.status==="shown"&&change?"—":"—";
+
+  let phone;
+  if(screen==="lock"){
+    phone=html`<div className="lock">
+      <div className="t">${fmt(NOW0)}</div>
+      <div className="d">Today</div>
+      ${shown?html`<button className="alert" onClick=${()=>openRoute("from alert")}>
+        <div className="h"><span>RouteLogic</span><span>now</span></div>
+        <b>Route changed</b><span>Tap to see your updated route.</span>
+        ${alertS.late&&html`<div className="late">Sent earlier at ${fmt(alertS.sentAt)}</div>`}
+      </button>`:html`<div className="wait">${change?"Waiting for the alert…":"No new alerts"}</div>`}
+      <button className="open" onClick=${()=>openRoute("from the app")}>Open RouteLogic</button>
+    </div>`;
+  } else if(screen==="route"){
+    phone=html`<div className="app">
+      <div className="hd"><b>Today’s route</b><span>${stops.length} stops</span></div>
+      ${updated&&html`<div className="mark"><b>Route updated</b><span>Changed at ${fmt(change.sentAt)}</span>${!hold&&html`<i className="bar"></i>`}</div>`}
+      ${change&&offline&&html`<div className="warnb">Offline: showing the last synced route. It may be out of date.</div>`}
+      ${notifOff&&html`<div className="note">Notifications are off. Turn them on to get route changes.</div>`}
+      ${stops.map((s,i)=>html`<div className=${"stop"+(i===0?" next":"")} key=${s.n}>
+        <span className="num">${i+1}</span>
+        <div>${i===0&&html`<span className="nl">Next stop</span>`}<b>${s.n}</b><small>${s.a}</small></div>
+        ${s.tag&&html`<em className=${"tag"+(s.tag==="New"?" n":s.tag==="Reassigned"?" r":"")}>${s.tag}</em>`}
+      </div>`)}
+      ${updated&&html`<div className="prev"><h3>Previous route</h3>
+        ${OLD.map((s,i)=>html`<div className="stop" key=${s.n}><span className="num">${i+1}</span><div><b>${s.n}</b></div>${s.tag&&html`<em className="tag r">${s.tag}</em>`}</div>`)}
+      </div>`}
+    </div>`;
+  } else {
+    phone=html`<div className="done">
+      <svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="40" fill="#d9f2e3"/><path d="M26 43l11 11 21-23" fill="none" stroke="#10603a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <h2>You’re on the latest route</h2>
+      <div>Route updated at ${fmt(change.sentAt)}</div>
+      <div className="c"><span className="nl">Next stop</span><b>${NEW[0].n}</b><br/><small>${NEW[0].a}. ${NEW.length} stops left.</small></div>
+    </div>`;
+  }
+
+  return html`<div className="layout">
+    <div className="phone-col"><div className="phone">${phone}</div><div className="cap">${TITLES[idx]}</div></div>
+    <div className="panel">
+      <h2>Prototype controls</h2>
+      <p>Plays the dispatcher’s side. Timings are simulated, so real latency still needs the production build.</p>
+      <div className="btns">
+        <button className="btn pri" onClick=${simulate} disabled=${!!change}>Simulate route change</button>
+        <button className="btn" onClick=${reset}>Reset</button>
+        ${hold&&screen==="route"&&html`<button className="btn" onClick=${()=>setScreen("done")}>Go to screen 3</button>`}
+      </div>
+      <label className="tg"><input type="checkbox" checked=${offline} onChange=${e=>toggleOffline(e.target.checked)}/>Phone is offline</label>
+      <label className="tg"><input type="checkbox" checked=${notifOff} onChange=${e=>setNotifOff(e.target.checked)}/>Notifications off at OS level</label>
+      <label className="tg"><input type="checkbox" checked=${hold} onChange=${e=>setHold(e.target.checked)}/>Hold on screen 2 to inspect</label>
+      <div className="met">
+        <div><b>${alertS&&alertS.status==="shown"&&change&&!alertS.late?"Delivered":alertS&&alertS.late?"Late":alertS&&alertS.status==="failed"?"Not delivered":alertS?"Queued":"—"}</b><span>Alert status</span></div>
+        <div><b>${openedAt&&change?sec(openedAt-change.sentAt)+" s":"—"}</b><span>Time to open</span></div>
+      </div>
+      <h2>Event log</h2>
+      <ul className="log">${log.length?log.map((l,i)=>html`<li key=${i} className=${l.tone}>${l.label}</li>`):html`<li>No events yet.</li>`}</ul>
+      <div className="fine">Alert text never includes names or addresses. Late or undelivered alerts are never counted as delivered.</div>
+    </div>
+  </div>`;
+}
+ReactDOM.createRoot(document.getElementById("root")).render(html`<${App}/>`);
+</script>
+</body>
+</html>
