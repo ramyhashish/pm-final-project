@@ -3,12 +3,12 @@
 | Field | Value |
 |---|---|
 | Feature | Driver alert notification |
-| Goal | Conversion |
+| Goal | Awareness |
 | Launch tier | S, Minimal |
 
 ## Goal & Audience
-- **Goal:** Conversion, Makes the driver instantaneously aware of any route changes.
-- **Target audience:** The drivers, dispatchers, and existing customers in cities that experience much of route changes
+- **Goal:** Awareness, activate alerts for at least 85% of active drivers in launch accounts and cut median time-to-driver to under 2 minutes.
+- **Target audience:** Primary audience: drivers (permission opt-in). Secondary: dispatchers (trust and usage). Email audience: customer ops leads, whose job is to get their drivers to enable notifications.
 
 ## Launch Tier
 - **S, Minimal**, Very specific audience; the drivers, dispatchers, and very specific users.
@@ -26,6 +26,9 @@ Enablement: Support: Troubleshooting FAQ and canned responses for: not receiving
 - **Ownership & budget:** 1- In-app permission prompt and one-screen intro (build) -> Owner: Engineering lead -> Extra cost: Internal time, competes with pilot capacity
 2- In-app intro design and tutorial storyboard -> Owner: Designer -> Cost: Internal time
 3- 30–45 second tutorial video (captioned) -> Owner:Designer -> Cost: Possible: voice, music, editing tools, or an outside producer -> Gap: no video skills or tools confirmed
+4- Email, help-center article, one-pager	-> Owner: Customer service managers. -> Cost: Internal time.
+5- Support and Sales training -> Owner: PM unit.
+6- Pause-the-launch decision -> Owner: PM unit.
 - **Timeline:** Phase 1: Goal: prove the feature works and prepare launch assets with real data.
 Weeks 1–2: Engineering ships the alert and logging. CS lead runs the rollout checklist with the three accounts and drafts the FAQ and talk track. Designer storyboards the tutorial and builds the intro screen design.
 Weeks 3–4: Record the video. Draft the email, help-center article and one-pager. Capture baseline and pilot metrics. Support and Sales get a first briefing.
